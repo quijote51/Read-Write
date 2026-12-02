@@ -93,7 +93,8 @@ function htmlPrever(ev){
   if(!a.n) return `<div class="card pv no-print">${cab}<p class="pv-ayuda">Cuando pasen los eventos, apunta en Producción cuántos vinieron y si sobró o faltó cada plato. Con ${PV_MIN} eventos cerrados empezará a sugerir cantidades.</p></div>`;
   const filas = ev.platos.map(p => {
     const h = a.platos[norm(p.nombre)], aj = ajustePlato(h);
-    const actual = Math.round(pax * f), sug = Math.max(1, Math.round(pax * a.asist * f * (1 + aj)));
+    const man = typeof udsManual === 'function' ? udsManual(p) : null, base = man === null ? pax * f : man; // unidades puestas a mano (unidades-plato.js)
+    const actual = Math.round(base), sug = Math.max(1, Math.round(base * a.asist * (1 + aj)));
     return `<tr><td>${e_(p.nombre)}<div class="pv-h">${textoHist(h)}</div></td><td class="pv-n">${actual}</td><td class="pv-n"><b class="${sug < actual ? 'pv-menos' : sug > actual ? 'pv-mas' : ''}">${sug}</b></td></tr>`;
   }).join('');
   const personas = Math.round(pax * a.asist);
