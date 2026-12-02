@@ -46,6 +46,7 @@
 <script src="recetas-foto.js"></script>
 <script src="platos-entrada.js"></script>
 <script src="pasos.js"></script>
+<script src="unidades-plato.js"></script>
 <script src="copiar-evento.js"></script>
 <script src="secciones.js"></script>
 <script src="config-nube.js"></script>
@@ -2317,7 +2318,7 @@ function renderPantallaCocina(){
       ${items.map(p=>`
         <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--bg-primary);border:.5px solid var(--border);border-radius:var(--radius);margin-bottom:4px;border-left:3px solid ${cat.color}">
           <div style="font-size:15px;font-weight:500">${escH(p.nombre)}</div>
-          <div style="background:${cat.color};color:#fff;border-radius:var(--radius);padding:4px 14px;font-size:26px;font-weight:800;min-width:64px;text-align:center;letter-spacing:-.02em">${raciones}</div>
+          <div style="background:${cat.color};color:#fff;border-radius:var(--radius);padding:4px 14px;font-size:26px;font-weight:800;min-width:64px;text-align:center;letter-spacing:-.02em">${udsPlato(ev,p)}</div>
         </div>`).join('')}
     </div>`;
   }).join('')}
@@ -3271,6 +3272,7 @@ function actualizarEvento(id){
   function pp(txt,def){return txt.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^([FCPMfcpm]):(.+)/);return m?{cat:m[1].toUpperCase(),nombre:m[2].trim(),alg:[]}:{cat:def,nombre:l,alg:[]}})}
   const platos=[...pp(ge('n-fr').value,'F'),...pp(ge('n-ca').value,'C'),...pp(ge('n-po').value,'P'),...pp(ge('n-pr').value,'M')];
   vincularPlatos(platos);
+  platosConservar(ev.platos,platos);
   const ninos=parseInt(ge('n-ninos').value)||0;
   const precio_nino=parseFloat(ge('n-precio-nino').value)||0;
   const platosInfantilSel=[...document.querySelectorAll('#n-platos-infantil .alg-cb.sel')].map(el=>{const pid=el.id.replace('inf-','');return PLATOS_INFANTIL.find(p=>p.id===pid);}).filter(Boolean);
@@ -3328,7 +3330,7 @@ function renderProd(){
   const btnImp=ge('btn-imprimir');
   if(!id){cont.innerHTML='<div class="empty">Selecciona un evento.</div>';btnImp.style.display='none';const bA=ge('btn-alergenos');if(bA)bA.style.display='none';return;}
   const ev=eventos.find(e=>e.id===id);if(!ev)return;
-  const f=getFactorEvento(ev),pax=ev.pax,total=ev.platos.length*Math.round(pax*f);
+  const f=getFactorEvento(ev),pax=ev.pax,total=ev.platos.reduce((s,p)=>s+udsPlato(ev,p),0);
   btnImp.style.display='inline-flex';
   const btnAlg=ge('btn-alergenos'); if(btnAlg) btnAlg.style.display='inline-flex';
 
@@ -3340,11 +3342,11 @@ function renderProd(){
     const items=ev.platos.filter(p=>p.cat===cat.key);if(!items.length)return;
     t+=`<tr><td colspan="4" class="cat-hdr" style="border-left:3px solid ${cat.color}">${cat.label}</td></tr>`;
     items.forEach(p=>{
-      const qty=Math.round(pax*f);
+      const qty=udsPlato(ev,p),man=udsManual(p)!==null,pi=ev.platos.indexOf(p);
       const aH=algDePlato(p).map(a=>`<span class="alg-tag">${algIcon(a)} ${algLabel(a)}</span>`).join('');
       const rec=recetaDePlato(p);
       const rb=rec?`<button class="no-print" onclick="showTab('recetario',document.querySelectorAll('.tab')[3]);verReceta('${rec.id}')" style="font-size:11px;padding:2px 8px;border-radius:4px;background:var(--info-bg);color:var(--info-text);border:none;cursor:pointer"><i class="ti ti-book"></i> Ver</button>`:'';
-      t+=`<tr><td style="font-weight:500">${escH(p.nombre)}</td><td>${aH||'—'}</td><td style="text-align:right;font-size:17px;font-weight:500">${qty}</td><td style="text-align:center" class="no-print">${rb}</td></tr>`;
+      t+=`<tr><td style="font-weight:500">${escH(p.nombre)}</td><td>${aH||'—'}</td><td style="text-align:right;font-size:17px;font-weight:500">${qty}<button class="no-print" onclick="udsEditar('${ev.id}',${pi})" title="${man?'Puesto a mano. Pulsa para cambiarlo o volver al automático':'Cambiar las unidades a mano'}" style="margin-left:6px;font-size:12px;padding:1px 6px;border-radius:4px;border:.5px solid var(--border);background:${man?'var(--gold)':'var(--bg-secondary)'};color:${man?'#1a1a1a':'var(--text-secondary)'};cursor:pointer">${man?'✎ a mano':'✎'}</button></td><td style="text-align:center" class="no-print">${rb}</td></tr>`;
     });
   });
   t+='</tbody></table></div>';
@@ -3545,11 +3547,12 @@ function calcCosteEvento(ev){
   ev.platos.forEach(plato => {
     const rec = recetaDePlato(plato);
     const costeRacion = rec ? calcCosteReceta(rec, 1) : 0;
-    const costePlato = costeRacion * raciones;
+    const racionesP = udsPlato(ev, plato);
+    const costePlato = costeRacion * racionesP;
     totalCoste += costePlato;
     // Ingredientes sin precio: el coste de ese plato sale más bajo de lo real
     const sinPrecio = rec ? rec.ingredientes.filter(i => !(getPrecioIng(i.nombre, i.ud) > 0)).map(i => i.nombre) : [];
-    platosConCoste.push({...plato, costeRacion, costePlato, raciones, tieneReceta: !!rec, sinPrecio});
+    platosConCoste.push({...plato, costeRacion, costePlato, raciones: racionesP, tieneReceta: !!rec, sinPrecio});
   });
   return {totalCoste, platosConCoste};
 }
@@ -3861,8 +3864,8 @@ function calcIngredientesPedido(evs, sinReceta){
   const map={};
   evs.forEach(ev=>{
     const f=getFactorEvento(ev);
-    const raciones=Math.round(ev.pax*f);
     (ev.platos||[]).forEach(plato=>{
+      const raciones=udsPlato(ev,plato);
       const rec=recetaDePlato(plato);
       if(!rec){ if(sinReceta&&!sinReceta.some(x=>x.plato===plato.nombre&&x.ev===ev.nombre)) sinReceta.push({plato:plato.nombre,ev:ev.nombre}); return; }
       ingredientesBrutos(rec).forEach(ing=>{ // las elaboraciones base se abren en sus ingredientes
@@ -4564,7 +4567,7 @@ _Oído Cocina_`;
   // ── MSG JEFE DE COCINA ──
   const f=getFactorEvento(ev);
   const raciones=Math.round(ev.pax*f);
-  const platosConRaciones=[...frios,...calientes,...principales,...postres].map(p=>`— ${p}: *${raciones} uds*`).join('\n');
+  const platosConRaciones=['F','C','M','P'].flatMap(c=>(ev.platos||[]).filter(p=>p.cat===c)).map(p=>`— ${p.nombre}: *${udsPlato(ev,p)} uds*`).join('\n');
   const msgCocina=`*ORDEN DE PRODUCCIÓN — JEFE DE COCINA*
 *${hN()}*
 
