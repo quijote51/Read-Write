@@ -90,8 +90,8 @@ window.buildConjunta = function(evs){
   // Platos: se suman por nombre (la misma carta en varios eventos)
   const map = {};
   actuales.forEach(ev => {
-    const qty = Math.round((ev.pax || 0) * getFactorEvento(ev));
     (ev.platos || []).forEach(p => {
+      const qty = typeof udsPlato === 'function' ? udsPlato(ev, p) : Math.round((ev.pax || 0) * getFactorEvento(ev));
       const k = String(p.nombre || '').toLowerCase().trim(); if(!k) return;
       if(!map[k]) map[k] = {cat: p.cat, nombre: p.nombre, alg: [], total: 0, det: []};
       (p.alg || []).forEach(a => { if(!map[k].alg.includes(a)) map[k].alg.push(a); });

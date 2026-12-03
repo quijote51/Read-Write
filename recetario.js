@@ -102,7 +102,7 @@ function htmlElaboracionesBase(evs){
   const acc = {};
   (evs || []).forEach(ev => {
     const rac = Math.round((ev.pax || 0) * (typeof getFactorEvento === 'function' ? getFactorEvento(ev) : 1));
-    (ev.platos || []).forEach(p => { const r = typeof recetaDePlato === 'function' ? recetaDePlato(p) : null; if(r) elaboracionesNecesarias(r, rac, acc); });
+    (ev.platos || []).forEach(p => { const r = typeof recetaDePlato === 'function' ? recetaDePlato(p) : null; if(r) elaboracionesNecesarias(r, typeof udsPlato === 'function' ? udsPlato(ev, p) : rac, acc); });
   });
   const items = Object.values(acc).filter(x => x.cant > 0).sort((a, b) => a.receta.nombre.localeCompare(b.receta.nombre));
   if(!items.length) return '';

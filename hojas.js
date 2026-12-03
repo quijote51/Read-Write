@@ -28,6 +28,7 @@ const algTxt = p => (typeof algDePlato === 'function' ? algDePlato(p) : (p.alg |
 const sinAlergias = t => algSinAlergias(t);
 
 let evId = null, dep = null;
+const udu = (ev, p, rac) => typeof udsPlato === 'function' ? udsPlato(ev, p) : rac;
 
 // ── Lo que lleva cada hoja (sirve para pintarla, compartirla y ver qué ha cambiado) ──
 function datos(ev, d){
@@ -42,7 +43,7 @@ function datos(ev, d){
   const comun = {'Fecha y hora': `${ff(ev.fecha)} · ${ev.hora || ''}`, 'Personas': `${ev.pax || 0}${ninos ? ' + ' + ninos + ' niños' : ''}`, 'Lugar': ev.lugar || '', 'Servicio': TIPOS[ev.tipo] || ev.tipo || ''};
   const alergias = sinAlergias(ev.alergias_txt) ? 'Sin alergias registradas' : ev.alergias_txt;
   if(d === 'cocina') return {...comun, 'Alergias de clientes': alergias,
-    'Platos': platosCat.map(g => g.cat + ': ' + g.platos.map(p => `${p.nombre} ×${rac}${algTxt(p).length ? ' [' + algTxt(p).join(', ') + ']' : ''}`).join('; ')),
+    'Platos': platosCat.map(g => g.cat + ': ' + g.platos.map(p => `${p.nombre} ×${udu(ev, p, rac)}${algTxt(p).length ? ' [' + algTxt(p).join(', ') + ']' : ''}`).join('; ')),
     'Menú infantil': ninos ? `${ninos} niños: ` + ((ev.infantil.platos || []).map(id => ((typeof PLATOS_INFANTIL !== 'undefined' ? PLATOS_INFANTIL : []).find(x => x.id === id) || {}).nombre).filter(Boolean).join(', ')) : '',
     'Notas': ev.notas || ''};
   if(d === 'sala'){
@@ -81,13 +82,13 @@ function htmlHoja(ev, d){
   const alg = sinAlergias(ev.alergias_txt) ? '' : `<div class="hj-alerta">⚠ ${esc(ev.alergias_txt)}</div>`;
   const cats = (typeof CATS !== 'undefined' ? CATS : []);
   const tablaPlatos = conUds => `<table class="hj-tabla"><tbody>${cats.map(c => { const ps = (ev.platos || []).filter(p => p.cat === c.key); if(!ps.length) return '';
-      return `<tr><td colspan="${conUds ? 3 : 2}" class="hj-cat">${esc(c.label)}</td></tr>` + ps.map(p => `<tr><td><b>${esc(p.nombre)}</b></td><td class="hj-alg">${esc(algTxt(p).join(', ')) || '—'}</td>${conUds ? `<td class="hj-n">${rac}</td>` : ''}</tr>`).join(''); }).join('')}</tbody></table>`;
+      return `<tr><td colspan="${conUds ? 3 : 2}" class="hj-cat">${esc(c.label)}</td></tr>` + ps.map(p => `<tr><td><b>${esc(p.nombre)}</b></td><td class="hj-alg">${esc(algTxt(p).join(', ')) || '—'}</td>${conUds ? `<td class="hj-n">${udu(ev, p, rac)}</td>` : ''}</tr>`).join(''); }).join('')}</tbody></table>`;
   const dd = datos(ev, d);
   let cuerpo = '';
   if(d === 'cocina'){
     cuerpo = bloque('Alergias de los clientes', alg || '<p>Sin alergias registradas.</p>', alg ? 'hj-warn' : '')
       + (typeof htmlAlertaAlergenos === 'function' ? htmlAlertaAlergenos(ev, true) : '')
-      + bloque(`Platos · ${rac} raciones de cada uno`, tablaPlatos(true))
+      + bloque((ev.platos || []).some(p => typeof udsManual === 'function' && udsManual(p) !== null) ? 'Platos · unidades de cada uno' : `Platos · ${rac} raciones de cada uno`, tablaPlatos(true))
       + (typeof htmlElaboracionesBase === 'function' ? htmlElaboracionesBase([ev]) : '')
       + bloque('Menú infantil', dd['Menú infantil'] ? `<p>${esc(dd['Menú infantil'])}</p>` : '')
       + (typeof htmlHorarioEvento === 'function' ? bloque('Equipo de cocina', htmlHorarioEvento(ev)) : '')
