@@ -37,6 +37,7 @@
 <script src="rendimiento.js"></script>
 <script src="fichaje.js"></script>
 <script src="hojas.js"></script>
+<script src="detalle-produccion.js"></script>
 <script src="prevision.js"></script>
 <script src="compras.js"></script>
 <script src="albaran-ocr.js"></script>
@@ -3381,6 +3382,7 @@ function renderProd(){
       <span><i class="ti ti-tools-kitchen-2"></i> ${TIPO_LABEL[ev.tipo]||ev.tipo}</span>
     </div>
   </div>
+  ${typeof detalleBoton==='function'?detalleBoton(ev):''}
   <div class="stat-g">
     <div class="stat"><div class="stat-l">Personas</div><div class="stat-v">${pax}${ev.infantil?.ninos?`<span style="font-size:13px;color:var(--success-text)"> +${ev.infantil.ninos}<i class="ti ti-heart" style="font-size:12px"></i></span>`:''}</div></div>
     <div class="stat"><div class="stat-l">Factor</div><div class="stat-v">${f.toFixed(1)}×</div></div>
