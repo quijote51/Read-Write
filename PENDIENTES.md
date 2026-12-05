@@ -20,6 +20,7 @@ Solo lo abierto. Lo hecho y las notas largas están en `PENDIENTES-HISTORIAL.md`
 ## Por probar con datos reales del Seda
 - [ ] Horarios: envío por WhatsApp (poner antes el móvil de cada uno en Equipo), vista por días, año de vacaciones, organizador, parámetros y avisos nuevos. Probar con dos móviles a la vez.
 - [ ] Horarios (app suelta): probar la barra «¿Cómo se hace…?» con un móvil de cocina (solo consulta) y con un jefe; apuntar qué pregunta no encuentra.
+- [ ] Detalle de producción de los cócteles (Producción → «Detalle de producción»): imprimir y enviar por WhatsApp con los de Navidad (17/12 Radiología, 19/12 Bankinter, 20/12 Bautizo de Lucca) y revisar las tareas; los platos sin tarea de serie se escriben a mano.
 - [ ] Dictado de recetas con el micrófono, «Leer receta de foto» con ficha impresa, Primeros pasos.
 - [ ] Fichar entrada y salida con cuenta real; carta QR escaneada con otro móvil; avisos en el móvil; imprimir hojas; PDF de APPCC por WhatsApp; «Enviar archivo» y «Leer con foto» en segundo plano.
 - [ ] Tras publicar: abrir la app dos veces con internet y pulsar «Actualizar». Si un móvil se queda con la versión vieja, cerrarla del todo y abrirla.

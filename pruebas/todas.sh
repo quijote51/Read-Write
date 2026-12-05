@@ -14,7 +14,7 @@ prueba(){ local nombre="$1"; shift; local salida; salida=$(timeout 600 "$@" 2>&1
   else echo "✘ $nombre"; grep "✘" <<<"$salida" | head -5; [ $cod -ne 0 ] && tail -5 <<<"$salida"; mal+=("$nombre"); fi; }
 prueba sw-shell node pruebas/sw-shell.js
 prueba horarios node pruebas/horarios.js
-for f in recetas recetas-mismo-dato tablas plantillas inventario-vacio config config-a-la-vez movil-nuevo fotos equipo clientes desperdicio cartas avisos rendimiento apps-nuevas fichaje hojas prevision logo albaran-foto albaran-ocr moviles; do
+for f in recetas recetas-mismo-dato tablas plantillas inventario-vacio config config-a-la-vez movil-nuevo fotos equipo clientes desperdicio cartas avisos rendimiento apps-nuevas fichaje hojas prevision detalle-produccion logo albaran-foto albaran-ocr moviles; do
   prueba "$f" bash -c "cd pruebas && node $f.js"
 done
 if [ ${#mal[@]} -eq 0 ]; then echo "TODAS BIEN"; else echo "FALLAN ${#mal[@]}: ${mal[*]}"; exit 1; fi
