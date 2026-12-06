@@ -2848,6 +2848,7 @@ function renderPltGrid(){
           </div>
         </div>
         <div style="display:flex;gap:6px">
+          ${typeof hojaBotonPlt==='function'?hojaBotonPlt(p):''}
           <button onclick="editarPlt('${p.id}')" class="btn-sec" style="font-size:12px" aria-label="Editar" title="Editar"><i class="ti ti-edit" aria-hidden="true"></i></button>
           <button onclick="eliminarPlt('${p.id}')" class="btn-d" style="font-size:12px" aria-label="Borrar" title="Borrar"><i class="ti ti-trash" aria-hidden="true"></i></button>
         </div>
@@ -2930,6 +2931,7 @@ function guardarPlt(){
   const platos=[...pp(ge('plt-fr').value,'F'),...pp(ge('plt-ca').value,'C'),...pp(ge('plt-po').value,'P'),...pp(ge('plt-pr').value,'M')];
   vincularPlatos(platos);
   const editId=ge('plt-edit-id').value;
+  if(editId&&typeof platosConservar==='function'){const vieja=plantillas.find(p=>p.id===editId);if(vieja)platosConservar(vieja.platos,platos);}
   if(editId){
     const idx=plantillas.findIndex(p=>p.id===editId);
     if(idx>=0) plantillas[idx]={...plantillas[idx],nombre,precio,color,factor,desc,bodega,platos};

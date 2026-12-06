@@ -11,12 +11,15 @@
   window.udsManual = manual;
   window.udsPlato = (ev, p) => { const m = manual(p); return m === null ? auto(ev) : m; };
 
-  // Al editar un evento los platos se reconstruyen desde el texto: se conservan las unidades a mano y los alérgenos ya puestos.
+  // Al editar un evento o una plantilla los platos se reconstruyen desde el texto: se conservan las unidades a mano,
+  // los alérgenos ya puestos y la hoja de producción.
   window.platosConservar = (viejos, nuevos) => {
     (nuevos || []).forEach(n => {
       const o = (viejos || []).find(x => x && x.nombre === n.nombre && x.cat === n.cat); if(!o) return;
       if(manual(o) !== null) n.uds = o.uds;
       if((!n.alg || !n.alg.length) && o.alg && o.alg.length) n.alg = o.alg.slice();
+      // Hoja de producción (detalle-produccion.js): elementos, cantidades y lo hecho
+      ['prod', 'tarea', 'hecho'].forEach(k => { if(o[k] !== undefined && n[k] === undefined) n[k] = JSON.parse(JSON.stringify(o[k])); });
     });
     return nuevos;
   };
