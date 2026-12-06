@@ -640,7 +640,7 @@ textarea{resize:vertical;min-height:65px}
 <div class="sec active" id="tab-eventos">
   <div style="display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap">
     <select id="filtro-f" onchange="renderEventos()" style="width:auto;flex:0 0 auto">
-      <option value="todos">Todos</option><option value="hoy">Hoy</option>
+      <option value="todos">Desde hoy</option><option value="hoy">Hoy</option>
       <option value="semana">Esta semana</option><option value="proximo">30 días</option>
       <option value="pasado">Pasados</option>
     </select>
@@ -3145,7 +3145,9 @@ function renderEventos(){
   const filtF=ge('filtro-f').value,busca=ge('filtro-b').value.toLowerCase();
   const hoy=new Date();hoy.setHours(0,0,0,0);
   let evs=[...eventos].sort((a,b)=>a.fecha.localeCompare(b.fecha));
-  if(filtF==='hoy')evs=evs.filter(e=>new Date(e.fecha+'T00:00:00').getTime()===hoy.getTime());
+  // «Desde hoy»: los pasados no salen en la lista (siguen guardados; se ven con «Pasados»)
+  if(filtF==='todos')evs=evs.filter(e=>new Date(e.fecha+'T00:00:00')>=hoy);
+  else if(filtF==='hoy')evs=evs.filter(e=>new Date(e.fecha+'T00:00:00').getTime()===hoy.getTime());
   else if(filtF==='semana')evs=evs.filter(e=>{const d=new Date(e.fecha+'T00:00:00');return d>=hoy&&d<=new Date(hoy.getTime()+7*86400000)});
   else if(filtF==='proximo')evs=evs.filter(e=>{const d=new Date(e.fecha+'T00:00:00');return d>=hoy&&d<=new Date(hoy.getTime()+30*86400000)});
   else if(filtF==='pasado')evs=evs.filter(e=>new Date(e.fecha+'T00:00:00')<hoy);
