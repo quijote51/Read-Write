@@ -126,6 +126,28 @@ ok(await A.evaluate(()=>{const p=plantillas.find(x=>x.id==='plt-plata');return p
 await A.evaluate(()=>{_perfil={rol:'chef'};rolActual='chef';aplicarRol('chef');hojaPlantilla('plt-plata')});await A.waitForTimeout(200);
 ok(!(await A.$('#dp-cont .dp-q'))&&/3 ud/.test(await A.textContent('#dp-cont')),'chef: ve la hoja de la plantilla sin poder cambiarla');
 await A.evaluate(()=>{_perfil=null;rolActual='admin';aplicarRol('admin')});
+// ══ Producción conjunta: suma las hojas de los eventos marcados ══
+await clic('#dp-modal [data-dp="cerrar"]');
+await A.evaluate(()=>{showTab('conjunta');buildConjunta(eventos.filter(e=>e.id===1796200000050||e.id===1796200000060))});await A.waitForTimeout(200);
+ok(await A.isVisible('#conj-cont button:has-text("Hoja de producción")'),'conjunta: sale el botón «Hoja de producción»');
+await A.click('#conj-cont button:has-text("Hoja de producción")');await A.waitForTimeout(200);
+const cj=await A.evaluate(()=>[...document.querySelectorAll('#dp-cont .dp-plato')].map(d=>({pl:d.querySelector('.dp-pl').textContent,it:[...d.querySelectorAll('.dp-it')].map(r=>r.querySelector('.dp-ck span').textContent+'='+((r.querySelector('.dp-qv')||{}).textContent||''))})));
+const cjt=await A.textContent('#dp-cont');
+ok(/Producción conjunta · 2 eventos/.test(cjt)&&/77 personas/.test(cjt)&&/Cena Plata/.test(cjt),'conjunta: cabecera con los dos eventos y 77 personas');
+ok(cj[0].pl==='Royal de foie con tostada de pan de cristal77 ud','conjunta: el plato repetido se suma (57 + 20 = 77 ud)');
+ok(JSON.stringify(cj[0].it)==='["Royal de foie=240 ud","Tostada de pan de cristal=77 ud"]','conjunta: elementos sumados ('+cj[0].it.join(' / ')+')');
+ok(JSON.stringify(cj[1].it)==='["Lubina a la plancha=57 ud","Guiso de sepia=57 ud"]','conjunta: el plato de un solo evento sale igual');
+ok(!(await A.$('#dp-cont .dp-q'))&&!(await A.$('#dp-cont .dp-tar')),'conjunta: solo lectura (se cambia en cada evento)');
+await A.click('#dp-cont .dp-plato input[type=checkbox]');await A.waitForTimeout(100);
+await clic('#dp-modal [data-dp="cerrar"]');await A.click('#conj-cont button:has-text("Hoja de producción")');await A.waitForTimeout(200);
+ok(await A.$eval('#dp-cont .dp-plato input[type=checkbox]',x=>x.checked),'conjunta: lo marcado sigue al volver a abrir');
+await clic('#dp-modal [data-dp="imprimir"]');await A.waitForTimeout(1700);
+const pcj=await A.evaluate(()=>document.getElementById('dp-print').innerText);
+ok(/Royal de foie\s*240 ud/.test(pcj)&&/Cena Plata/.test(pcj),'conjunta: imprimir con las cantidades sumadas');
+const tcj=await A.evaluate(async()=>{let r='';navigator.share=async o=>{r=o.text};document.querySelector('#dp-modal [data-dp="whatsapp"]').click();await new Promise(z=>setTimeout(z,100));return r});
+ok(/✅ Royal de foie — 240 ud/.test(tcj),'conjunta: texto con lo marcado y las cantidades');
+await clic('#dp-modal [data-dp="cerrar"]');await A.evaluate(()=>showTab('produccion'));
+
 await A.evaluate(()=>detalleAbrir(1796200000002));await A.waitForTimeout(200);
 
 // Cerrar

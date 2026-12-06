@@ -9,7 +9,9 @@
    - Hecho: en el plato (`hecho`, por texto) si el rol puede cambiar eventos; si no, solo en el aparato (`oido_detalle_hecho`).
    Botones: «Imprimir» (A4, con la marca del hotel), «Enviar archivo» (PDF en segundo plano con cola.js y jsPDF, como
    conjunta.js) y «Enviar texto» (WhatsApp, como hojas.js).
-   Se abre desde Producción (detalleBoton, en renderProd) y desde cada plantilla (hojaBotonPlt, en renderPltGrid).
+   Se abre desde Producción (detalleBoton, en renderProd), desde cada plantilla (hojaBotonPlt, en renderPltGrid) y desde
+   la Producción conjunta (hojaConjuntaBoton, en conjunta.js): ahí suma los mismos platos y elementos de los eventos
+   marcados (solo lectura; lo hecho, en el aparato por grupo de eventos).
    Usa del principal: eventos, plantillas, saveEv, savePlt, udsPlato, fmtFecha, TIPO_LABEL, hotelDatos, hLogo, puedeTabla.
    ══════════════════════════════════════ */
 (function(){
@@ -114,8 +116,8 @@ function estaHecho(ev, i, t){
 }
 
 // ── Lo abierto: un evento o una plantilla ──
-let abierto = null;   // {tipo:'ev'|'plt', id}
-const obj = () => !abierto ? null : abierto.tipo === 'ev' ? buscaEv(abierto.id) : buscaPlt(abierto.id);
+let abierto = null;   // {tipo:'ev'|'plt'|'conj', id | ids}
+const obj = () => !abierto ? null : abierto.tipo === 'ev' ? buscaEv(abierto.id) : abierto.tipo === 'conj' ? {conj: true, evs: abierto.ids.map(buscaEv).filter(Boolean)} : buscaPlt(abierto.id);
 const evAbierto = () => abierto && abierto.tipo === 'ev' ? buscaEv(abierto.id) : null;
 const puedeCambiar = () => puede(abierto && abierto.tipo === 'plt' ? 'plantillas' : 'eventos');
 function guardar(){
@@ -144,6 +146,46 @@ window.detalleBoton = function(ev){
   return `<div class="no-print" style="margin-bottom:10px"><button type="button" class="btn-print" onclick="detalleAbrir(${Number(ev.id)})"><i class="ti ti-list-check"></i> ${esCoctel(ev) ? 'Detalle de producción' : 'Hoja de producción'}</button></div>`;
 };
 window.hojaBotonPlt = p => `<button onclick="hojaPlantilla('${esc(p.id)}')" class="btn-sec" style="font-size:12px" aria-label="Hoja de producción" title="Hoja de producción"><i class="ti ti-list-check" aria-hidden="true"></i></button>`;
+
+// ── Producción conjunta: varios eventos juntos; los mismos platos y elementos se suman ──
+// Solo se lee (las cantidades se cambian en la hoja de cada evento). Lo hecho se guarda en el aparato, por grupo de eventos.
+function sumaCant(lista){
+  const v = lista.filter(x => x !== '' && x !== undefined && x !== null); if(!v.length) return '';
+  const por = {}, raros = [];
+  v.forEach(x => { const m = String(x).match(/^(\d+(?:[.,]\d+)?)\s*(.*)$/); if(m){ const u = m[2].trim() || 'ud'; por[u] = (por[u] || 0) + parseFloat(m[1].replace(',', '.')); } else if(!raros.includes(x)) raros.push(x); });
+  return Object.entries(por).map(([u, n]) => String(Math.round(n * 10) / 10).replace('.', ',') + ' ' + u).concat(raros).join(' + ');
+}
+const claveConj = () => 'conj:' + abierto.ids.map(String).sort().join(',');
+function hechoConj(kp, t){ const l = hechoLocal()[claveConj() + '|' + kp]; return Array.isArray(l) && l.includes(norm(t)); }
+function marcarConj(kp, t, si){
+  const l = hechoLocal(), c = claveConj() + '|' + kp, s2 = new Set(Array.isArray(l[c]) ? l[c] : []);
+  si ? s2.add(norm(t)) : s2.delete(norm(t)); l[c] = [...s2]; if(!l[c].length) delete l[c];
+  try{ localStorage.setItem(LS_HECHO, JSON.stringify(l)); }catch(e){}
+}
+function datosConj(lista){
+  const map = {}, orden = [];
+  lista.forEach(ev => (ev.platos || []).forEach(p => {
+    const k = norm(p.nombre); if(!k) return;
+    if(!map[k]){ map[k] = {nombre: p.nombre, uds: 0, det: [], items: {}, ordenIt: []}; orden.push(k); }
+    const m = map[k], u = unidades(ev, p); m.uds += u; m.det.push(ev.nombre + ': ' + u);
+    itemsBase(p, ev).forEach(x => { const kk = norm(x.t); if(!m.items[kk]){ m.items[kk] = {t: x.t, cs: []}; m.ordenIt.push(kk); } m.items[kk].cs.push(cantDe(ev, p, x)); });
+  }));
+  const fechas = lista.map(e => e.fecha).filter(Boolean).sort(), pax = lista.reduce((n, e) => n + (e.pax || 0), 0);
+  const rango = !fechas.length ? '' : fechas[0] === fechas[fechas.length - 1] ? ff(fechas[0]) : ff(fechas[0]) + ' - ' + ff(fechas[fechas.length - 1]);
+  return {nombre: 'Producción conjunta · ' + lista.length + ' evento' + (lista.length === 1 ? '' : 's'), dep: 'Hoja de producción · conjunta', datos: [rango, pax + ' personas'].filter(Boolean), fecha: fechas[0] || '',
+    eventos: lista.slice().sort((a, b) => ((a.fecha || '') + (a.hora || '')).localeCompare((b.fecha || '') + (b.hora || ''))).map(e => `${ff(e.fecha)}${e.hora ? ' ' + e.hora : ''} · ${e.nombre} · ${e.pax || 0} pax`),
+    platos: orden.map(k => { const m = map[k]; return {k, nombre: m.nombre, uds: m.uds + ' ud', det: m.det.length > 1 ? m.det.join(' · ') : '', items: m.ordenIt.map(kk => ({t: m.items[kk].t, c: sumaCant(m.items[kk].cs), h: hechoConj(k, m.items[kk].t)}))}; })};
+}
+function pantallaConj(d){
+  if(!d.platos.length) return cabConj(d) + '<p class="dp-vacio">Estos eventos no tienen platos.</p>';
+  return cabConj(d) + '<p class="dp-ayu" style="margin:0 0 4px">Suma de las hojas de cada evento. Las cantidades se cambian en la hoja de cada evento (Producción).</p>' + d.platos.map(p => `<div class="dp-plato"><div class="dp-pl">${esc(p.nombre)}<span class="dp-uds">${esc(p.uds)}</span></div>${p.det ? `<div class="dp-det">${esc(p.det)}</div>` : ''}${p.items.length ? p.items.map(x => `<div class="dp-it"><label class="dp-ck"><input type="checkbox" data-dp-hc="${esc(p.k)}" data-dp-item="${esc(x.t)}"${x.h ? ' checked' : ''}><span>${esc(x.t)}</span></label>${x.c ? `<b class="dp-qv">${esc(x.c)}</b>` : ''}</div>`).join('') : '<div class="dp-sin">Sin elaboraciones escritas.</div>'}</div>`).join('');
+}
+function cabConj(d){ return `<div class="dp-cab"><div class="dp-dep">${esc(d.dep)}</div><div class="dp-ev">${esc(d.nombre)}</div><div class="dp-datos">${d.datos.map(x => `<span>${esc(x)}</span>`).join('')}</div>${(d.eventos || []).length ? `<div class="dp-evs">${d.eventos.map(esc).join('<br>')}</div>` : ''}</div>`; }
+window.hojaConjunta = function(ids){
+  const l = String(ids || '').split(',').filter(Boolean); if(!l.length) return;
+  abrir({tipo: 'conj', ids: l});
+};
+window.hojaConjuntaBoton = lista => (lista && lista.length) ? `<button type="button" class="btn-print" onclick="hojaConjunta('${esc(lista.map(e => e.id).join(','))}')"><i class="ti ti-list-check"></i> Hoja de producción</button> ` : '';
 
 // ── Lo que sale en la hoja (pantalla, impresión, archivo y WhatsApp salen de aquí) ──
 function titulo(o){
@@ -174,18 +216,19 @@ function filasPantalla(o){
   }).join('');
 }
 function datosHoja(o){
+  if(o.conj) return datosConj(o.evs);
   const ev = abierto.tipo === 'ev' ? o : null, tt = titulo(o);
   return {nombre: o.nombre, dep: tt.dep, datos: tt.datos.filter(Boolean), fecha: ev ? ev.fecha : '', conCasilla: true,
     platos: (o.platos || []).map((p, i) => ({nombre: p.nombre, uds: ev && !esCoctel(ev) ? unidades(ev, p) + ' ud' : '',
       items: itemsBase(p, ev).map(x => ({t: x.t, c: cantDe(ev, p, x), h: estaHecho(ev, i, x.t)}))}))};
 }
 function htmlImpresa(d){
-  return `<div class="dp-cab"><div class="dp-dep">${esc(d.dep)}</div><div class="dp-ev">${esc(d.nombre)}</div><div class="dp-datos">${d.datos.map(x => `<span>${esc(x)}</span>`).join('')}</div></div>` +
+  return cabConj(d) +
     d.platos.map(p => `<div class="dp-plato"><div class="dp-pl">${esc(p.nombre)}${p.uds ? `<span class="dp-uds">${esc(p.uds)}</span>` : ''}</div>${p.items.length ? p.items.map(x => `<div class="dp-it"><span class="dp-caja-v">${x.h ? '✓' : ''}</span><span class="dp-tx">${esc(x.t)}</span>${x.c ? `<b class="dp-qv">${esc(x.c)}</b>` : ''}</div>`).join('') : '<div class="dp-it">—</div>'}</div>`).join('');
 }
 function textoWhatsApp(d){
   const bloques = d.platos.map(p => `*${p.nombre}*${p.uds ? ' (' + p.uds + ')' : ''}\n` + (p.items.length ? p.items.map(x => `${x.h ? '✅' : '⬜'} ${x.t}${x.c ? ' — ' + x.c : ''}`).join('\n') : '(sin elaboraciones)'));
-  return `*${d.dep.split(' · ')[0]} · ${d.nombre}*\n` + d.datos.join(' · ') + '\n\n' + bloques.join('\n\n');
+  return `*${d.dep.split(' · ')[0]} · ${d.nombre}*\n` + d.datos.join(' · ') + ((d.eventos || []).length ? '\n' + d.eventos.join('\n') : '') + '\n\n' + bloques.join('\n\n');
 }
 
 // ── Ventana de la hoja ──
@@ -213,6 +256,9 @@ function montar(){
   m.addEventListener('change', e => {
     const o = obj(); if(!o) return;
     const ev = abierto.tipo === 'ev' ? o : null;
+    const hc = e.target.closest('[data-dp-hc]');
+    if(hc){ marcarConj(hc.dataset.dpHc, hc.dataset.dpItem, hc.checked); return; }
+    if(abierto.tipo === 'conj') return;
     // Casilla de hecho / sin hacer
     const h = e.target.closest('[data-dp-h]');
     if(h){ marcar(Number(h.dataset.dpH), h.dataset.dpItem, h.checked); return; }
@@ -243,6 +289,7 @@ function montar(){
 }
 function pintarCont(){
   const o = obj(); if(!o) return;
+  if(o.conj){ ge('dp-tit').textContent = 'Hoja de producción conjunta'; ge('dp-cont').innerHTML = pantallaConj(datosConj(o.evs)); return; }
   ge('dp-tit').textContent = abierto.tipo === 'ev' && esCoctel(o) ? 'Detalle de producción' : 'Hoja de producción';
   ge('dp-cont').innerHTML = cabecera(o) + filasPantalla(o);
 }
@@ -294,6 +341,7 @@ async function crearPdf(u, progreso, ceder){
   doc.setFontSize(16); doc.setFont(undefined, 'bold'); const tit = doc.splitTextToSize(u.nombre, ANCHO); doc.text(tit, X, 26); doc.setFont(undefined, 'normal');
   let y = 26 + tit.length * 6.5;
   doc.setFontSize(10); doc.text(u.datos.join('   ·   '), X, y);
+  if((u.eventos || []).length){ doc.setFontSize(9); u.eventos.forEach(l => { const t = doc.splitTextToSize(l, ANCHO); y += 4.6; doc.text(t, X, y); y += (t.length - 1) * 4.2; }); }
   y += 3; doc.setLineWidth(0.6); doc.line(X, y, DER, y); y += 8;
   const salto = n => { if(y + n > ALTO){ doc.addPage(); y = 18; } };
   u.platos.forEach(p => {
@@ -354,7 +402,7 @@ const CSS = `#dp-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0
 .dp-ck{display:flex;align-items:flex-start;gap:10px;flex:1;min-width:0;padding:3px 0;cursor:pointer}.dp-ck input{width:22px;height:22px;flex:0 0 22px;margin:0;accent-color:#1D9E75}
 .dp-ck input:checked+span{text-decoration:line-through;color:var(--text-secondary)}.dp-cv{width:18px;height:18px;flex:0 0 18px;border:1.5px solid var(--border-md);border-radius:3px}
 .dp-q{width:92px!important;flex:0 0 92px;text-align:right;padding:5px 7px!important;font-size:13px!important}.dp-q[data-mano]{border-color:var(--gold)!important;font-weight:600}.dp-q::placeholder{color:var(--text-primary);opacity:.8}
-.dp-qv{flex:0 0 auto;font-size:13px}
+.dp-qv{flex:0 0 auto;font-size:13px}.dp-evs{font-size:12px;color:var(--text-secondary);margin-top:4px;line-height:1.5}.dp-det{font-size:11px;color:var(--text-secondary);margin:-2px 0 2px}
 .dp-sin{font-size:13px;color:var(--text-secondary);padding:4px 2px}
 .dp-ed{margin-top:4px;font-size:12px}.dp-ed summary{cursor:pointer;color:var(--text-secondary)}.dp-ayu{font-size:11px;color:var(--text-secondary);margin-top:2px}
 .dp-tar{width:100%;box-sizing:border-box;font:inherit;font-size:13px;padding:6px 8px;border:.5px solid var(--border);border-radius:var(--radius);background:var(--bg-secondary);color:var(--text-primary);resize:vertical;margin-top:4px}
