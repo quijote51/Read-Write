@@ -3,9 +3,10 @@ Solo lo abierto. Lo hecho y las notas largas están en `PENDIENTES-HISTORIAL.md`
 
 ## Estado
 - Web en vivo en v119 (7/12, coincide con `main`). Comprobar tras cada PR con `node pruebas/version-en-vivo.js` (compara `CACHE` de `main` con la web; si va por detrás más de 10 minutos, lanzar la publicación a mano con el conector de Vercel). Protección del equipo de Horarios activa en la base de datos. 18/11: móviles del equipo solo para jefes (`seda_horarios_tel`) aplicado y publicado; aún no había ningún móvil puesto, así que la migración no tuvo nada que mover.
-- Horarios: ayuda «¿Cómo se hace…?» ya fusionada (lupa en la cabecera de la app suelta). Semanas del 23/11 y del 30/11 cargadas desde las fotos del usuario (copias nº 19 y 20); falta dar de alta en Vacaciones las de Rubén (30/11–6/12) y Darío (23–29/11).
+- Horarios: ayuda «¿Cómo se hace…?» ya fusionada (lupa en la cabecera de la app suelta). Semanas del 23/11 y del 30/11 cargadas desde las fotos del usuario (copias nº 19 y 20). 2/12: semana del 7/12 cargada desde foto (copia nº 23); vacaciones de Rubén (30/11–6/12) y Darío (23–29/11) apuntadas en Vacaciones (copia nº 24). Nidia de extra en diciembre: en el equipo con «desde» 7/12 y «hasta» 31/12 (rol «Ayudante (extra diciembre)») para que salga en la Plantilla, porque la pestaña Extras no se ve en la tabla (copia nº 29).
 - 7/12: semana del 14–20/12 cargada desde la foto del usuario (copia nº 33 de la versión anterior). Incumple las 12 h de descanso (Rubén mié→jue 8 h y vie→sáb 9,5 h; Álvaro mar→mié 9 h; Nidia lun→mar 9 h); decisión del usuario: se queda como la foto.
 - 7/12: `hacer_copia` ya guarda fichajes, cartas QR, datos del hotel e invitaciones (comprobado en la base de datos; la copia nº 33 lo confirma).
+- 3/12: plantillas de Navidad 2026 cargadas desde fotos (Bronce, Plata, Oro, Almuerzo 25/12, Nochevieja y Nochevieja de la carta en inglés traducida; copias nº 26 y 27): faltan precios y revisar los alérgenos con cocina.
 - 16/11: los 10 fichajes de prueba (3/11 Álvaro ×4 y Fabián; 13/11 Darío y Ana) quedaron anulados con el motivo «prueba de la app».
 
 ## Esperan una respuesta
