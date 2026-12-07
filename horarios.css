@@ -202,3 +202,24 @@ div.hz-dfila,div.hz-dchip{cursor:default}
 .hz-aparte-s{display:block;text-align:right;color:var(--text-secondary);font-size:12px;text-decoration:none;margin:-6px 0 8px}.hz-sub button{font-size:12px!important}
 .hz-sub-v{flex-wrap:wrap}.hz-sub-v button{flex:1 1 30%}
 .hz-sub:not(.hz-sub-v){flex-wrap:wrap}.hz-sub:not(.hz-sub-v) button{flex:1 1 22%}
+/* Pantalla de ordenador: la tabla ocupa todo el ancho, así que todo crece un poco para que no quede pequeño y suelto */
+@media(min-width:1200px) and (pointer:fine){
+  .hz-tabla table{font-size:15px;min-width:0}
+  .hz-tabla th,.hz-tabla td{padding:8px 10px}
+  .hz-tabla thead th{font-size:13px}
+  .hz-tabla th.nom,.hz-tabla td.nom{min-width:150px}
+  .hz-tabla td.nom small{font-size:13px}
+  .hz-tabla tr.grp td{font-size:13px}
+  .hz-cel{min-height:52px;padding:8px 6px;font-size:15px;border-radius:12px}
+  .hz-cel.libre,.hz-cel.vac,.hz-cel.baja,.hz-cel.bajan{font-size:13px}
+  .hz-cobp{min-width:36px;padding:3px 12px;font-size:14px}
+  .hz-tabs button[role=tab]{font-size:15px;min-height:46px}
+  .hz-mas{font-size:15px}
+  .hz-sem{font-size:17px}
+  .hz-sm{font-size:14px;padding:5px 12px}
+  .hz-aviso{font-size:15px}
+  .hz-ch-fila{grid-template-columns:64px 1fr}
+  .hz-ch-fila>b,.hz-ch-fila>span{font-size:14px}
+  .hz-ch-celdas span{height:34px;font-size:13px;line-height:34px}
+  .hz-ch-ev{font-size:15px}.hz-ch-ev small{font-size:14px}
+}
