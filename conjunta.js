@@ -116,7 +116,7 @@ window.buildConjunta = function(evs){
     items.forEach(p => { html += `<tr><td style="font-weight:500">${H(p.nombre)}</td><td>${(p.alg || []).map(a => `<span class="alg-tag">${algIcon(a)} ${algLabel(a)}</span>`).join('') || '—'}</td><td style="text-align:right;font-size:18px;font-weight:500">${p.total}</td><td style="text-align:right;font-size:11px;color:var(--text-secondary)">${p.det.map(d => `${H(d.ev)}: ${d.qty}`).join(' · ')}</td></tr>`; });
   });
   html += '</tbody></table></div>';
-  html += `<div class="no-print" style="margin:12px 0"><button type="button" class="btn-print" onclick="imprimirConjunta()"><i class="ti ti-printer"></i> Imprimir</button> <button type="button" class="btn-print" onclick="enviarConjunta()" style="background:#1D9E75"><i class="ti ti-brand-whatsapp"></i> Enviar archivo (WhatsApp)</button></div>`;
+  html += `<div class="no-print" style="margin:12px 0">${typeof hojaConjuntaBoton === 'function' ? hojaConjuntaBoton(actuales) : ''}<button type="button" class="btn-print" onclick="imprimirConjunta()"><i class="ti ti-printer"></i> Imprimir</button> <button type="button" class="btn-print" onclick="enviarConjunta()" style="background:#1D9E75"><i class="ti ti-brand-whatsapp"></i> Enviar archivo (WhatsApp)</button></div>`;
   cont.innerHTML = html;
 };
 

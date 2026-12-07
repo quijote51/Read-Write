@@ -37,6 +37,7 @@
 <script src="rendimiento.js"></script>
 <script src="fichaje.js"></script>
 <script src="hojas.js"></script>
+<script src="detalle-produccion.js"></script>
 <script src="prevision.js"></script>
 <script src="compras.js"></script>
 <script src="albaran-ocr.js"></script>
@@ -639,7 +640,7 @@ textarea{resize:vertical;min-height:65px}
 <div class="sec active" id="tab-eventos">
   <div style="display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap">
     <select id="filtro-f" onchange="renderEventos()" style="width:auto;flex:0 0 auto">
-      <option value="todos">Todos</option><option value="hoy">Hoy</option>
+      <option value="todos">Desde hoy</option><option value="hoy">Hoy</option>
       <option value="semana">Esta semana</option><option value="proximo">30 días</option>
       <option value="pasado">Pasados</option>
     </select>
@@ -2847,6 +2848,7 @@ function renderPltGrid(){
           </div>
         </div>
         <div style="display:flex;gap:6px">
+          ${typeof hojaBotonPlt==='function'?hojaBotonPlt(p):''}
           <button onclick="editarPlt('${p.id}')" class="btn-sec" style="font-size:12px" aria-label="Editar" title="Editar"><i class="ti ti-edit" aria-hidden="true"></i></button>
           <button onclick="eliminarPlt('${p.id}')" class="btn-d" style="font-size:12px" aria-label="Borrar" title="Borrar"><i class="ti ti-trash" aria-hidden="true"></i></button>
         </div>
@@ -2929,6 +2931,7 @@ function guardarPlt(){
   const platos=[...pp(ge('plt-fr').value,'F'),...pp(ge('plt-ca').value,'C'),...pp(ge('plt-po').value,'P'),...pp(ge('plt-pr').value,'M')];
   vincularPlatos(platos);
   const editId=ge('plt-edit-id').value;
+  if(editId&&typeof platosConservar==='function'){const vieja=plantillas.find(p=>p.id===editId);if(vieja)platosConservar(vieja.platos,platos);}
   if(editId){
     const idx=plantillas.findIndex(p=>p.id===editId);
     if(idx>=0) plantillas[idx]={...plantillas[idx],nombre,precio,color,factor,desc,bodega,platos};
@@ -3142,7 +3145,9 @@ function renderEventos(){
   const filtF=ge('filtro-f').value,busca=ge('filtro-b').value.toLowerCase();
   const hoy=new Date();hoy.setHours(0,0,0,0);
   let evs=[...eventos].sort((a,b)=>a.fecha.localeCompare(b.fecha));
-  if(filtF==='hoy')evs=evs.filter(e=>new Date(e.fecha+'T00:00:00').getTime()===hoy.getTime());
+  // «Desde hoy»: los pasados no salen en la lista (siguen guardados; se ven con «Pasados»)
+  if(filtF==='todos')evs=evs.filter(e=>new Date(e.fecha+'T00:00:00')>=hoy);
+  else if(filtF==='hoy')evs=evs.filter(e=>new Date(e.fecha+'T00:00:00').getTime()===hoy.getTime());
   else if(filtF==='semana')evs=evs.filter(e=>{const d=new Date(e.fecha+'T00:00:00');return d>=hoy&&d<=new Date(hoy.getTime()+7*86400000)});
   else if(filtF==='proximo')evs=evs.filter(e=>{const d=new Date(e.fecha+'T00:00:00');return d>=hoy&&d<=new Date(hoy.getTime()+30*86400000)});
   else if(filtF==='pasado')evs=evs.filter(e=>new Date(e.fecha+'T00:00:00')<hoy);
@@ -3381,6 +3386,7 @@ function renderProd(){
       <span><i class="ti ti-tools-kitchen-2"></i> ${TIPO_LABEL[ev.tipo]||ev.tipo}</span>
     </div>
   </div>
+  ${typeof detalleBoton==='function'?detalleBoton(ev):''}
   <div class="stat-g">
     <div class="stat"><div class="stat-l">Personas</div><div class="stat-v">${pax}${ev.infantil?.ninos?`<span style="font-size:13px;color:var(--success-text)"> +${ev.infantil.ninos}<i class="ti ti-heart" style="font-size:12px"></i></span>`:''}</div></div>
     <div class="stat"><div class="stat-l">Factor</div><div class="stat-v">${f.toFixed(1)}×</div></div>
