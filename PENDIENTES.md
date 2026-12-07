@@ -7,7 +7,7 @@ Solo lo abierto. Lo hecho y las notas largas están en `PENDIENTES-HISTORIAL.md`
 - 16/11: los 10 fichajes de prueba (3/11 Álvaro ×4 y Fabián; 13/11 Darío y Ana) quedaron anulados con el motivo «prueba de la app».
 
 ## Esperan una respuesta
-- [ ] Horario 14–20/12 (Horarios, cargado desde la foto del 7/12; copia nº 33 de la versión anterior): incumple las 12 h de descanso. Rubén miércoles 16–00 y jueves 08–16 (8 h), viernes 14:30–22:30 y sábado 08–16 (9,5 h); Álvaro martes 20–00 y miércoles 09–17 (9 h); Nidia lunes 20–00 y martes 09–13 (9 h). Confirmar las horas con la foto o corregirlas. Se deja tal cual hasta entonces.
+- [ ] Horario 14–20/12 (Horarios, cargado desde la foto del 7/12; copia nº 33 de la versión anterior): incumple las 12 h de descanso. Rubén miércoles 16–00 y jueves 08–16 (8 h), viernes 14:30–22:30 y sábado 08–16 (9,5 h); Álvaro martes 20–00 y miércoles 09–17 (9 h); Nidia lunes 20–00 y martes 09–13 (9 h). Decisión: se queda como sale en la foto (no se corrige).
 - [ ] Fichajes de Jimena y David (15/11): entrada sin salida. Falta la hora de salida de cada uno para ponerla a mano con motivo.
 - [ ] Rubén, viernes 27/11: guardado 14:30-23:30 según la foto; confirmar si es hasta las 22:30.
 - [ ] Horarios de sala: faltan los datos de la metre (ver memoria `horarios-sala-pendiente`).
